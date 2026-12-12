@@ -176,6 +176,10 @@ def entry_orders(state, slots_free):
     for _score, mint in scored:
         if len(orders) >= slots_free or budget < MIN_BUY:
             break
+        if mint in traded_mints and len(traded_mints) < 24:
+            # Until the twenty-coin guardrail is safely covered, spend
+            # every slot on a coin we have not round-tripped yet.
+            continue
         cap = state.max_buy_lamports(mint)
         size = min(TARGET_BUY, cap * 95 // 100, budget)
         if size < MIN_BUY:
